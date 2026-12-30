@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو الإهداء الكرتوني 3D</title>
+  <style>
+    :root {
+      --bouquet: #a855f7;
+      --glow: rgba(168, 85, 247, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 20%, #241744, #090712 75%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: min(920px, 100%);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+    @media (max-width: 780px) { .app { grid-template-columns: 1fr; } }
+
+    .stage {
+      perspective: 900px;
+      display: grid;
+      place-items: center;
+      min-height: 410px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 45%, var(--glow), rgba(10,12,24,0.85) 70%);
+      overflow: hidden;
+      position: relative;
+    }
+    .tilt-card {
+      width: 280px;
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(15, 18, 34, 0.82);
+      border: 1px solid rgba(255,255,255,0.2);
+      text-align: center;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, box-shadow 0.25s ease;
+      box-shadow: 0 20px 50px var(--glow);
+    }
+    .avatar-wrap {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--bouquet);
+      background: #181828;
+      display: grid;
+      place-items: center;
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.12) saturate(1.35) brightness(1.04);
+    }
+    .bouquet-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--bouquet);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      box-shadow: 0 0 24px var(--glow);
+    }
+    .gift-text { font-size: 1.05rem; line-height: 1.6; min-height: 3.2em; }
+
+    .panel { display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+    label { font-size: 0.92rem; opacity: 0.9; }
+    input[type="file"], input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+    .colors { display: flex; gap: 10px; flex-wrap: wrap; }
+    .swatch {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid transparent; cursor: pointer;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.12); }
+    button.primary {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--bouquet);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .note { font-size: 0.82rem; opacity: 0.72; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stage" id="stage">
+      <div class="tilt-card" id="card">
+        <div class="avatar-wrap">
+          <img id="previewImg" alt="معاينة الصورة" src="" style="display:none" />
+          <span id="placeholderText">بدون صورة</span>
+        </div>
+        <div class="bouquet-badge">💐 باقة مخصصة</div>
+        <div class="gift-text" id="giftOutput">اكتبي رسالتك واختاري لون الباقة</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <label for="photoInput">1. اختاري صورة</label>
+        <input id="photoInput" type="file" accept="image/*" />
+      </div>
+
+      <div>
+        <label>2. اختاري لون الباقة والإضاءة</label>
+        <div class="colors" id="colors">
+          <button class="swatch active" data-color="#a855f7" style="background:#a855f7"></button>
+          <button class="swatch" data-color="#ec4899" style="background:#ec4899"></button>
+          <button class="swatch" data-color="#ef4444" style="background:#ef4444"></button>
+          <button class="swatch" data-color="#eab308" style="background:#eab308"></button>
+          <button class="swatch" data-color="#06b6d4" style="background:#06b6d4"></button>
+        </div>
+      </div>
+
+      <div>
+        <label for="msgInput">3. نص الإهداء</label>
+        <input id="msgInput" type="text" placeholder="مثلاً: إهداء خاص بلمسة مختلفة" />
+      </div>
+
+      <button class="primary" id="applyBtn" type="button">تحديث البطاقة</button>
+      <p class="note">
+        ملاحظة: الفلتر الحالي يعطي لمسة لونية سريعة؛ تحويل الوجه إلى كرتون 3D حقيقي مع باقة مدمجة نربطه لاحقاً عبر خدمة خارجية (API).
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const card = document.getElementById("card");
+    const photoInput = document.getElementById("photoInput");
+    const previewImg = document.getElementById("previewImg");
+    const placeholderText = document.getElementById("placeholderText");
+    const msgInput = document.getElementById("msgInput");
+    const giftOutput = document.getElementById("giftOutput");
+    const applyBtn = document.getElementById("applyBtn");
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files?.[0];
+      if (!file) return;
+      previewImg.src = URL.createObjectURL(file);
+      previewImg.style.display = "block";
+      placeholderText.style.display = "none";
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const color = btn.dataset.color;
+        document.documentElement.style.setProperty("--bouquet", color);
+        document.documentElement.style.setProperty("--glow", color + "73");
+      });
+    });
+
+    applyBtn.addEventListener("click", () => {
+      const val = msgInput.value.trim();
+      giftOutput.textContent = val || "إهداء خاص";
+    });
+
+    stage.addEventListener("pointermove", (e) => {
+      const r = stage.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -18;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 18;
+      card.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+    });
+    stage.addEventListener("pointerleave", () => {
+      card.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+  </script>
+</body>
+</html>
