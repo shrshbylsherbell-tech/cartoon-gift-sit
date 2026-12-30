@@ -1,202 +1,370 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>استوديو الإهداء الكرتوني 3D</title>
-  <style>
-    :root {
-      --bouquet: #a855f7;
-      --glow: rgba(168, 85, 247, 0.45);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100dvh;
-      background: radial-gradient(circle at 50% 20%, #241744, #090712 75%);
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-    .app {
-      width: min(920px, 100%);
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 20px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 24px;
-      padding: 22px;
-      backdrop-filter: blur(12px);
-    }
-    @media (max-width: 780px) { .app { grid-template-columns: 1fr; } }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وقت المغامرة — هدية جيك 3D</title>
+<style>
+  :root {
+    --bg: #ff7900;
+    --floor: #ff7900;
+    --yellow: #ffca00;
+    --ink: #1b140d;
+    --panel: rgba(255, 248, 231, 0.92);
+    --border: #1b140d;
+  }
+  body[data-theme="ooo"] {
+    --bg: #2b8cbe;
+    --floor: #38a85c;
+    --panel: rgba(244, 251, 255, 0.93);
+  }
+  body[data-theme="nighto"] {
+    --bg: #241936;
+    --floor: #1a1228;
+    --panel: rgba(34, 25, 52, 0.92);
+    --ink: #fff4e8;
+    --border: #ffca00;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    overflow-x:hidden;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .35s ease;
+  }
+  #scene-wrap{position:fixed;inset:0;z-index:0}
+  canvas{display:block}
 
-    .stage {
-      perspective: 900px;
-      display: grid;
-      place-items: center;
-      min-height: 410px;
-      border-radius: 18px;
-      background: radial-gradient(circle at 50% 45%, var(--glow), rgba(10,12,24,0.85) 70%);
-      overflow: hidden;
-      position: relative;
-    }
-    .tilt-card {
-      width: 280px;
-      padding: 20px;
-      border-radius: 22px;
-      background: rgba(15, 18, 34, 0.82);
-      border: 1px solid rgba(255,255,255,0.2);
-      text-align: center;
-      transform-style: preserve-3d;
-      transition: transform 0.15s ease-out, box-shadow 0.25s ease;
-      box-shadow: 0 20px 50px var(--glow);
-    }
-    .avatar-wrap {
-      width: 150px;
-      height: 150px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 3px solid var(--bouquet);
-      background: #181828;
-      display: grid;
-      place-items: center;
-    }
-    .avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: contrast(1.12) saturate(1.35) brightness(1.04);
-    }
-    .bouquet-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: var(--bouquet);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      box-shadow: 0 0 24px var(--glow);
-    }
-    .gift-text { font-size: 1.05rem; line-height: 1.6; min-height: 3.2em; }
+  .app{
+    position:relative;z-index:2;min-height:100vh;padding:16px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:16px;
+    pointer-events:none;
+  }
+  .card{
+    pointer-events:auto;background:var(--panel);color:var(--ink);
+    border:3px solid var(--border);border-radius:18px;
+    box-shadow:0 6px 0 var(--border);padding:14px 16px;
+  }
+  .top-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+  .badge{
+    display:inline-block;background:var(--yellow);color:#1b140d;
+    border:2px solid #1b140d;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;
+  }
+  h1{font-size:20px;margin-top:4px}
+  .muted{font-size:13px;opacity:.85}
 
-    .panel { display: flex; flex-direction: column; gap: 14px; justify-content: center; }
-    label { font-size: 0.92rem; opacity: 0.9; }
-    input[type="file"], input[type="text"] {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-    }
-    .colors { display: flex; gap: 10px; flex-wrap: wrap; }
-    .swatch {
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 2px solid transparent; cursor: pointer;
-    }
-    .swatch.active { border-color: #fff; transform: scale(1.12); }
-    button.primary {
-      padding: 12px 18px;
-      border: 0;
-      border-radius: 14px;
-      background: var(--bouquet);
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .note { font-size: 0.82rem; opacity: 0.72; line-height: 1.5; }
-  </style>
+  .controls,.grid-bottom{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .grid-bottom{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+
+  button,select,input,textarea{
+    font:inherit;color:var(--ink);background:#fff;
+    border:2px solid var(--border);border-radius:12px;padding:8px 12px;
+  }
+  body[data-theme="nighto"] button,
+  body[data-theme="nighto"] select,
+  body[data-theme="nighto"] input,
+  body[data-theme="nighto"] textarea{background:#2f2347;color:#fff4e8}
+
+  button{cursor:pointer;font-weight:700}
+  button.primary{background:var(--yellow);color:#1b140d}
+  a.ig-btn{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    background:#1b140d;color:#ffca00;border:2px solid #1b140d;
+    border-radius:12px;padding:8px 14px;font-weight:700;
+  }
+  textarea{width:100%;min-height:84px;resize:vertical;margin-top:8px}
+  .share-box{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .share-box input{flex:1;min-width:180px}
+  .status{font-size:12px;font-weight:700;margin-top:6px;min-height:18px}
+
+  .player-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .yt-frame{width:100%;height:190px;border:2px solid var(--border);border-radius:12px;margin-top:10px;background:#000}
+</style>
 </head>
-<body>
-  <div class="app">
-    <div class="stage" id="stage">
-      <div class="tilt-card" id="card">
-        <div class="avatar-wrap">
-          <img id="previewImg" alt="معاينة الصورة" src="" style="display:none" />
-          <span id="placeholderText">بدون صورة</span>
-        </div>
-        <div class="bouquet-badge">💐 باقة مخصصة</div>
-        <div class="gift-text" id="giftOutput">اكتبي رسالتك واختاري لون الباقة</div>
-      </div>
+<body data-theme="jake">
+<div id="scene-wrap"></div>
+
+<div class="app">
+  <div class="card top-row">
+    <div>
+      <span class="badge">وقت المغامرة • Adventure Time</span>
+      <h1>ركن جيك التفاعلي</h1>
+      <div class="muted">اسحب لتدوير الكاميرا • قرّب أو بعّد • اكتب رسالة وأرسل الرابط</div>
     </div>
-
-    <div class="panel">
-      <div>
-        <label for="photoInput">1. اختاري صورة</label>
-        <input id="photoInput" type="file" accept="image/*" />
-      </div>
-
-      <div>
-        <label>2. اختاري لون الباقة والإضاءة</label>
-        <div class="colors" id="colors">
-          <button class="swatch active" data-color="#a855f7" style="background:#a855f7"></button>
-          <button class="swatch" data-color="#ec4899" style="background:#ec4899"></button>
-          <button class="swatch" data-color="#ef4444" style="background:#ef4444"></button>
-          <button class="swatch" data-color="#eab308" style="background:#eab308"></button>
-          <button class="swatch" data-color="#06b6d4" style="background:#06b6d4"></button>
-        </div>
-      </div>
-
-      <div>
-        <label for="msgInput">3. نص الإهداء</label>
-        <input id="msgInput" type="text" placeholder="مثلاً: إهداء خاص بلمسة مختلفة" />
-      </div>
-
-      <button class="primary" id="applyBtn" type="button">تحديث البطاقة</button>
-      <p class="note">
-        ملاحظة: الفلتر الحالي يعطي لمسة لونية سريعة؛ تحويل الوجه إلى كرتون 3D حقيقي مع باقة مدمجة نربطه لاحقاً عبر خدمة خارجية (API).
-      </p>
+    <div class="controls">
+      <select id="themeSelect" aria-label="اختيار الثيم">
+        <option value="jake">ثيم جيك البرتقالي</option>
+        <option value="ooo">ثيم أرض أوو (سماء وعشب)</option>
+        <option value="nighto">ثيم نايتو سفير</option>
+      </select>
+      <button id="toggleAnim">إيقاف الحركة</button>
+      <button id="resetCam">إعادة الكاميرا</button>
+      <a class="ig-btn" id="igLink" href="https://instagram.com/er_.uj" target="_blank" rel="noopener">
+        انستغرام @er_.uj
+      </a>
     </div>
   </div>
 
-  <script>
-    const stage = document.getElementById("stage");
-    const card = document.getElementById("card");
-    const photoInput = document.getElementById("photoInput");
-    const previewImg = document.getElementById("previewImg");
-    const placeholderText = document.getElementById("placeholderText");
-    const msgInput = document.getElementById("msgInput");
-    const giftOutput = document.getElementById("giftOutput");
-    const applyBtn = document.getElementById("applyBtn");
+  <div class="grid-bottom">
+    <div class="card">
+      <strong>رسالة للشخص اللي راح ترسله الرابط</strong>
+      <div class="muted" id="incomingMsg">لا توجد رسالة واردة في الرابط حالياً.</div>
+      <textarea id="msgInput" placeholder="اكتب رسالتك هنا... مثلاً: كل عام وأنت بخير، هاي هدية صغيرة مني!"></textarea>
+      <div class="share-box">
+        <input id="shareUrl" type="text" readonly>
+        <button class="primary" id="copyBtn">نسخ الرابط</button>
+        <button id="waBtn">واتساب</button>
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </div>
 
-    photoInput.addEventListener("change", () => {
-      const file = photoInput.files?.[0];
-      if (!file) return;
-      previewImg.src = URL.createObjectURL(file);
-      previewImg.style.display = "block";
-      placeholderText.style.display = "none";
-    });
+    <div class="card">
+      <strong>مشغّل الأغاني والمقاطع</strong>
+      <div class="player-row">
+        <button id="prevBtn">⏮</button>
+        <button class="primary" id="playBtn">تشغيل ملف صوتي</button>
+        <button id="nextBtn">⏭</button>
+        <span id="trackLabel" class="muted">ملف محلي 1</span>
+      </div>
+      <audio id="audio" preload="metadata"></audio>
 
-    document.querySelectorAll(".swatch").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".swatch").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const color = btn.dataset.color;
-        document.documentElement.style.setProperty("--bouquet", color);
-        document.documentElement.style.setProperty("--glow", color + "73");
-      });
-    });
+      <div class="player-row" style="margin-top:10px">
+        <select id="ytSelect" style="flex:1">
+          <option value="https://www.youtube.com/embed/3CWJNqyub3o">Jingle Bells</option>
+          <option value="https://www.youtube.com/embed/hKOojUW-DmU">تهنئة رأس السنة 2026</option>
+          <option value="https://www.youtube.com/embed/LcDqk7mlDUU">سعد بارون — إحنا سوينا الجديد</option>
+        </select>
+      </div>
+      <iframe id="ytFrame" class="yt-frame" src="https://www.youtube.com/embed/3CWJNqyub3o" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
 
-    applyBtn.addEventListener("click", () => {
-      const val = msgInput.value.trim();
-      giftOutput.textContent = val || "إهداء خاص";
-    });
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const IG_USERNAME = 'er_.uj';
+const igLink = document.getElementById('igLink');
+igLink.href = `https://instagram.com/${IG_USERNAME}`;
+igLink.textContent = `انستغرام @${IG_USERNAME}`;
 
-    stage.addEventListener("pointermove", (e) => {
-      const r = stage.getBoundingClientRect();
-      const rx = ((e.clientY - r.top) / r.height - 0.5) * -18;
-      const ry = ((e.clientX - r.left) / r.width - 0.5) * 18;
-      card.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
-    });
-    stage.addEventListener("pointerleave", () => {
-      card.style.transform = "rotateX(0deg) rotateY(0deg)";
-    });
-  </script>
+const msgInput = document.getElementById('msgInput');
+const shareUrl = document.getElementById('shareUrl');
+const incomingMsg = document.getElementById('incomingMsg');
+const statusMsg = document.getElementById('statusMsg');
+
+function buildShareLink() {
+  const url = new URL(location.href.split('?')[0]);
+  const text = msgInput.value.trim();
+  if (text) url.searchParams.set('msg', text);
+  shareUrl.value = url.toString();
+}
+
+const params = new URLSearchParams(location.search);
+const received = params.get('msg');
+if (received) incomingMsg.textContent = `رسالة وصلتك: «${received}»`;
+buildShareLink();
+msgInput.addEventListener('input', buildShareLink);
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  buildShareLink();
+  try {
+    await navigator.clipboard.writeText(shareUrl.value);
+    statusMsg.textContent = 'تم نسخ الرابط مع الرسالة!';
+  } catch {
+    shareUrl.select();
+    document.execCommand('copy');
+    statusMsg.textContent = 'تم تحديد/نسخ الرابط.';
+  }
+});
+
+document.getElementById('waBtn').addEventListener('click', () => {
+  buildShareLink();
+  const body = `${msgInput.value.trim() ? msgInput.value.trim() + '\n' : ''}${shareUrl.value}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
+});
+
+const LOCAL_TRACKS = [
+  { title: 'مقطع 1 (ارفع audio/track1.m4a)', src: 'audio/track1.m4a' },
+  { title: 'مقطع 2 (ارفع audio/track2.mp3)', src: 'audio/track2.mp3' }
+];
+let tIdx = 0;
+const audio = document.getElementById('audio');
+const trackLabel = document.getElementById('trackLabel');
+const playBtn = document.getElementById('playBtn');
+
+function setTrack(i) {
+  tIdx = (i + LOCAL_TRACKS.length) % LOCAL_TRACKS.length;
+  audio.src = LOCAL_TRACKS[tIdx].src;
+  trackLabel.textContent = LOCAL_TRACKS[tIdx].title;
+}
+setTrack(0);
+
+playBtn.addEventListener('click', async () => {
+  if (audio.paused) {
+    try {
+      await audio.play();
+      playBtn.textContent = 'إيقاف';
+    } catch {
+      trackLabel.textContent = 'ارفع الملف الصوتي إلى مجلد audio/ أولاً';
+    }
+  } else {
+    audio.pause();
+    playBtn.textContent = 'تشغيل ملف صوتي';
+  }
+});
+document.getElementById('prevBtn').addEventListener('click', () => { setTrack(tIdx - 1); playBtn.textContent = 'تشغيل ملف صوتي'; });
+document.getElementById('nextBtn').addEventListener('click', () => { setTrack(tIdx + 1); playBtn.textContent = 'تشغيل ملف صوتي'; });
+
+const ytSelect = document.getElementById('ytSelect');
+const ytFrame = document.getElementById('ytFrame');
+ytSelect.addEventListener('change', () => { ytFrame.src = ytSelect.value; });
+
+const THEMES = {
+  jake: { bg: 0xff7900, floor: 0xff7900 },
+  ooo: { bg: 0x2b8cbe, floor: 0x38a85c },
+  nighto: { bg: 0x241936, floor: 0x1a1228 }
+};
+
+const wrap = document.getElementById('scene-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(THEMES.jake.bg);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 100);
+camera.position.set(4, 3.2, 8);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+wrap.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 2, 0);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x996000, 2));
+const light = new THREE.DirectionalLight(0xffffff, 3);
+light.position.set(-4, 8, 6);
+light.castShadow = true;
+scene.add(light);
+
+const yellow = new THREE.MeshStandardMaterial({ color: 0xffca00, roughness: .65 });
+const black = new THREE.MeshStandardMaterial({ color: 0x080808 });
+const white = new THREE.MeshStandardMaterial({ color: 0xffffff });
+
+const jake = new THREE.Group();
+scene.add(jake);
+
+function ball(parent, x, y, z, sx, sy, sz, mat) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat);
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+ball(jake, 0, 2.85, 0, .94, 1.08, .76, yellow);
+ball(jake, 0, 1.65, 0, .99, 1.15, .80, yellow);
+ball(jake, -.91, 2.75, 0, .14, .20, .16, yellow);
+ball(jake, .91, 2.75, 0, .14, .20, .16, yellow);
+ball(jake, -.48, 3.17, .61, .39, .49, .20, black);
+ball(jake, .48, 3.17, .61, .39, .49, .20, black);
+ball(jake, -.48, 3.17, .77, .31, .39, .12, white);
+ball(jake, .48, 3.17, .77, .31, .39, .12, white);
+ball(jake, 0, 2.76, .78, .53, .34, .34, yellow);
+ball(jake, -.27, 2.72, .83, .23, .24, .23, yellow);
+ball(jake, .27, 2.72, .83, .23, .24, .23, yellow);
+ball(jake, 0, 2.92, 1.07, .20, .13, .12, black);
+
+const smileCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-.23, 2.57, 1.00),
+  new THREE.Vector3(0, 2.51, 1.06),
+  new THREE.Vector3(.23, 2.57, 1.00)
+]);
+jake.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 32, .025, 8, false), black));
+
+const tailGroup = new THREE.Group();
+tailGroup.position.set(0, 1.45, -.70);
+jake.add(tailGroup);
+const tailCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0, 0, 0),
+  new THREE.Vector3(0, -.12, -.25),
+  new THREE.Vector3(0, .03, -.52),
+  new THREE.Vector3(0, .18, -.65)
+]);
+tailGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 24, .09, 12, false), yellow));
+
+const arms = [], legs = [];
+function makeLimb(side, xOff, yTop, zTip, arr, isArm) {
+  const g = new THREE.Group();
+  g.position.set(side * xOff, yTop, 0);
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(side * .02, -.30, isArm ? .02 : 0),
+    new THREE.Vector3(side * (isArm ? -.12 : .03), -.65, isArm ? .10 : .04),
+    new THREE.Vector3(side * (isArm ? -.05 : .02), -.90, zTip)
+  ]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, .105, 16, false), yellow));
+  ball(g, side * (isArm ? -.05 : .02), -.90, zTip, .17, .13, .17, yellow);
+  jake.add(g);
+  arr.push(g);
+}
+makeLimb(-1, .78, 2.15, .12, arms, true);
+makeLimb( 1, .78, 2.15, .12, arms, true);
+makeLimb(-1, .43, .78, .15, legs, false);
+makeLimb( 1, .43, .78, .15, legs, false);
+
+const floorMat = new THREE.MeshStandardMaterial({ color: THEMES.jake.floor });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -.15;
+floor.receiveShadow = true;
+scene.add(floor);
+
+document.getElementById('themeSelect').addEventListener('change', (e) => {
+  const k = e.target.value;
+  document.body.dataset.theme = k;
+  scene.background.setHex(THEMES[k].bg);
+  floorMat.color.setHex(THEMES[k].floor);
+});
+
+let animOn = true;
+const toggleAnim = document.getElementById('toggleAnim');
+toggleAnim.addEventListener('click', () => {
+  animOn = !animOn;
+  toggleAnim.textContent = animOn ? 'إيقاف الحركة' : 'تشغيل الحركة';
+});
+document.getElementById('resetCam').addEventListener('click', () => {
+  camera.position.set(4, 3.2, 8);
+  controls.target.set(0, 2, 0);
+});
+
+const clock = new THREE.Clock();
+let simT = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  if (animOn) {
+    simT += dt;
+    jake.position.y = Math.sin(simT * 2) * .035;
+    arms[0].rotation.z = Math.sin(simT * 2) * .13;
+    arms[1].rotation.z = -Math.sin(simT * 2) * .13;
+    legs[0].rotation.x = Math.sin(simT * 2) * .12;
+    legs[1].rotation.x = -Math.sin(simT * 2) * .12;
+    tailGroup.rotation.x = Math.sin(simT * 3) * .25;
+    tailGroup.rotation.y = Math.sin(simT * 2) * .2;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
 </body>
 </html>
